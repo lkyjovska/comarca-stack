@@ -13,6 +13,7 @@ services:
   comarca-db:
     build: ./db
     image: comarca-db:1.0
+    pull_policy: build
     container_name: comarca-db
     restart: unless-stopped
     environment:
@@ -37,6 +38,7 @@ services:
   comarca-web:
     build: ./web
     image: comarca-web:1.0
+    pull_policy: build
     container_name: comarca-web
     restart: unless-stopped
     environment:
@@ -81,6 +83,7 @@ services:
   comarca-ojo:
     build: ./ojo
     image: comarca-ojo:1.0
+    pull_policy: build
     container_name: comarca-ojo
     restart: unless-stopped
     environment:

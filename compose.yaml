@@ -1,0 +1,111 @@
+# ==========================================================
+#  Stack "La Comarca" - P14 Portainer (S&S, 2º Redes)
+#  - comarca-web   : Debian + Apache + PHP  -> CRUD de la Compañía
+#  - comarca-db    : MariaDB con la tabla ya creada (init.sql)
+#  - comarca-pma   : phpMyAdmin para ver la base de datos
+#  - comarca-ojo   : Flask (Python) -> "El Ojo de Sauron"
+#  - comarca-redis : Redis, la memoria rápida del Ojo
+#  Variables (se ponen en Portainer -> Environment variables):
+#    MARIADB_ROOT_PASSWORD, MARIADB_PASSWORD
+# ==========================================================
+services:
+
+  comarca-db:
+    build: ./db
+    image: comarca-db:1.0
+    container_name: comarca-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: comarca
+      MARIADB_USER: hobbit
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+      TZ: Europe/Madrid
+    volumes:
+      - comarca_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - comarca-interna
+
+  comarca-web:
+    build: ./web
+    image: comarca-web:1.0
+    container_name: comarca-web
+    restart: unless-stopped
+    environment:
+      DB_HOST: comarca-db
+      DB_NAME: comarca
+      DB_USER: hobbit
+      DB_PASS: ${MARIADB_PASSWORD}
+      TZ: Europe/Madrid
+    depends_on:
+      comarca-db:
+        condition: service_healthy
+    networks:
+      - comarca-interna
+      - proxy
+
+  comarca-pma:
+    image: phpmyadmin:latest
+    container_name: comarca-pma
+    restart: unless-stopped
+    environment:
+      PMA_HOST: comarca-db
+      PMA_ABSOLUTE_URI: ${PMA_URL:-}
+    depends_on:
+      comarca-db:
+        condition: service_healthy
+    networks:
+      - comarca-interna
+      - proxy
+
+  comarca-redis:
+    image: redis:7-alpine
+    container_name: comarca-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - comarca_redis:/data
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - comarca-interna
+
+  comarca-ojo:
+    build: ./ojo
+    image: comarca-ojo:1.0
+    container_name: comarca-ojo
+    restart: unless-stopped
+    environment:
+      REDIS_HOST: comarca-redis
+      DB_HOST: comarca-db
+      DB_NAME: comarca
+      DB_USER: hobbit
+      DB_PASS: ${MARIADB_PASSWORD}
+      TZ: Europe/Madrid
+    depends_on:
+      comarca-redis:
+        condition: service_started
+      comarca-db:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - comarca-interna
+      - proxy
+
+volumes:
+  comarca_db:
+  comarca_redis:
+
+networks:
+  comarca-interna:          # red privada del stack: la BD y Redis solo viven aquí
+  proxy:                    # red de Nginx Proxy Manager (ya existe en sauron)
+    external: true

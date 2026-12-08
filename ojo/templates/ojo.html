@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>El Ojo de Sauron</title>
+  <style>
+    body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center;
+           justify-content:center; background:radial-gradient(circle at center,#3a0d00 0%,#0b0b0b 70%);
+           color:#f3d9b1; font-family: Georgia, serif; text-align:center; }
+    .ojo { width:220px; height:110px; border-radius:50%; position:relative; margin-bottom:1.5rem;
+           background:radial-gradient(ellipse at center,#ffdd55 0%,#ff7a00 35%,#b32000 65%,#2a0500 100%);
+           box-shadow:0 0 60px 15px rgba(255,90,0,.55); animation: latido 3s ease-in-out infinite; }
+    .ojo::after { content:""; position:absolute; left:50%; top:8%; width:14px; height:84%;
+                  transform:translateX(-50%); background:#000; border-radius:50%; }
+    @keyframes latido { 50% { box-shadow:0 0 90px 30px rgba(255,90,0,.8); } }
+    h1 { letter-spacing:.15em; margin:.2rem 0; }
+    .cifra { font-size:3.2rem; color:#ffb347; margin:.3rem 0; }
+    .panel { background:rgba(0,0,0,.45); border:1px solid #6b2a00; border-radius:10px;
+             padding:1rem 1.5rem; margin-top:1.2rem; min-width:320px; }
+    ul { list-style:none; padding:0; margin:.4rem 0 0; font-family: monospace; font-size:.9rem; }
+    small { opacity:.6; }
+  </style>
+</head>
+<body>
+  <div class="ojo"></div>
+  <h1>EL OJO TODO LO VE</h1>
+  <div class="cifra">{{ miradas }}</div>
+  <div>miradas registradas en Redis</div>
+
+  <div class="panel">
+    {% if total is not none %}
+      <p>En la Comarca hay <strong>{{ total }}</strong> miembros registrados.</p>
+      {% if portador %}
+        <p>🔥 El Anillo lo lleva <strong>{{ portador }}</strong>. El Ojo lo está buscando…</p>
+      {% else %}
+        <p>Nadie porta el Anillo… por ahora.</p>
+      {% endif %}
+    {% else %}
+      <p>⚠️ El Ojo no consigue ver la base de datos de la Comarca.</p>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <strong>Últimas miradas</strong>
+    <ul>{% for m in ultimas %}<li>{{ m }}</li>{% endfor %}</ul>
+  </div>
+
+  <p><small>Flask + Redis + MariaDB · stack comarca · P14</small></p>
+</body>
+</html>

@@ -67,7 +67,7 @@ services:
       - proxy
 
   comarca-redis:
-    image: redis:7-alpine
+    image: redis:7.4-alpine
     container_name: comarca-redis
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
